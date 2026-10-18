@@ -15,7 +15,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.security import OAuth2PasswordRequestForm
 
-from sems.api import deps, security
+from sems.api import business_routes, deps, security
 from sems.api.live import LiveSimulator
 from sems.api.schemas import (
     ActionSpaceInfo,
@@ -42,6 +42,8 @@ REPORT_PERIOD_STEPS = {
     "monthly": STEPS_PER_EPISODE * 30,
 }
 
+
+app.include_router(business_routes.router)
 
 _live = LiveSimulator()
 _DASHBOARD_HTML = Path(__file__).parent / "static" / "index.html"

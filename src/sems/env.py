@@ -48,9 +48,17 @@ class KhorasanEnergyEnv(gym.Env):
 
     metadata = {"render_modes": []}
 
-    def __init__(self, seed: int = RANDOM_SEED, steps_per_episode: int = STEPS_PER_EPISODE):
+    def __init__(
+        self,
+        seed: int = RANDOM_SEED,
+        steps_per_episode: int = STEPS_PER_EPISODE,
+        price_multipliers: dict[str, float] | None = None,
+    ):
         super().__init__()
         self.steps_per_episode = steps_per_episode
+        # Optional economic-scenario multipliers on the sampled prices; keys are the
+        # price names used by the simulator: gas, electricity, ammonia, urea, melamine, carbon.
+        self.price_multipliers = dict(price_multipliers or {})
         self._rng = np.random.default_rng(seed)
 
         low = np.array([ACTION_SPACE[k][0] for k in ACTION_KEYS], dtype=np.float32)
@@ -107,6 +115,9 @@ class KhorasanEnergyEnv(gym.Env):
         self._disturbances = sample_disturbances(self._rng)
         self._disturbances["_ambient_base"] = self._disturbances["ambient_temp"]
         self._prices = sample_prices(self._rng)
+        for name, factor in self.price_multipliers.items():
+            if name in self._prices:
+                self._prices[name] *= factor
 
         # The mid-range action as the initial action for building the first observation
         mid_action = {k: (lo + hi) / 2 for k, (lo, hi) in ACTION_SPACE.items()}

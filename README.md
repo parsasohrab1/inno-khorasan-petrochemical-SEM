@@ -662,6 +662,21 @@ pytest tests/
 | Industrial 99.99% availability | ❌ Outside the repo scope | The responsibility of the deployment/infrastructure layer, not the application code |
 | Energy management dashboard (web) | ✅ Implemented (live simulator data) | `GET /` (dashboard) and `GET /live/step`; open `http://localhost:8000` after starting the API — not real SCADA data |
 
+### 4-3b. Dashboard Business Tabs
+
+The dashboard (`GET /`) has five tabs: live data, **raw materials / stocktaking / vendor purchase list**, **customers** (domestic and export, current and prospective), **market development** (economic scenarios) and the **stock symbol** tab. All endpoints require the JWT login.
+
+| Tab | Endpoints | Notes |
+|---|---|---|
+| Raw materials, stocktaking, purchasing | `GET /materials`, `POST /inventory/count`, `GET /purchase-list`, `GET /vendors` | A stocktake updates the book stock and records the variance. An item is ordered when days of cover < vendor lead time + 10 safety days; the quantity covers 60 days after delivery (rounded to the vendor MOQ); the cheapest offer that arrives before stock-out is recommended. Natural gas is pipeline-supplied (not stocked). |
+| Customers | `GET /customers`, `POST /customers` | Domestic/export × current/prospect volumes and next steps. |
+| Market development | `GET /market/scenarios`, `POST /market/scenarios/custom` | Re-runs the trained agent and a fixed-action baseline under price scenarios (fertilizer rally/slump, gas reform, power tariff, carbon pricing, rial devaluation, combined stress). Strategic suggestions appear only when the computed profit impact exceeds ±10%. |
+| Stock symbol | `GET /stock/info`, `POST /stock/inputs` | Khorasan Petrochemical trades as **«خراسان» (KRSN1)**, listed on Fara Bourse in 2013 and moved to the Tehran Stock Exchange second market in 2019 (Wikipedia, Nabze Bourse). Share count, price and ISIN are not hard-coded (sources disagree on the ISIN): enter price/shares from TSETMC/Codal to get the market cap. |
+
+**Data caveats (important):**
+- All seeded materials, vendors, prices and customers are **illustrative samples** (flagged `sample: true`, marked ⓘ in the UI), not real ERP/warehouse/CRM data. Replace them through the API or by editing `data/business_state.json` (path overridable with `SEMS_BUSINESS_STORE`).
+- Scenario multipliers are hypothetical assumptions, not a forecast of current economic conditions, and the simulator is not calibrated to plant data (see 4-4), so scenario results are relative sensitivities only. The stock tab's earnings sensitivity is not a valuation or investment advice.
+
 ### 4-4. Known Limitation: SEC Unit Scale Mismatch
 
 A smoke test of this implementation showed that the simplified `energy_consumption` formula in `simulator.py` (inherited from the original SRS script, without logic changes) produces SEC values about 70 times larger than the targets in section 1-2 (62.61 GJ/ton for ammonia, 4.52 GJ/ton for urea). The practical result: `POST /alerts` and `POST /recommend` almost always return a "high severity" alert regardless of the input conditions — this behavior is correct relative to the current code, but useless for real decision-making. This discrepancy already existed in the original document/script (see the note in section 3-1); before operational use of `forecasting.detect_inefficiency`, the reformer energy formula must be calibrated with real plant data or the SEC targets redefined.

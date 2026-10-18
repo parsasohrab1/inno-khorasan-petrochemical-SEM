@@ -66,11 +66,14 @@ def evaluate_with_model(
     episodes: int,
     seed: int = RANDOM_SEED,
     steps_per_episode: int | None = None,
+    price_multipliers: dict[str, float] | None = None,
 ) -> dict:
     """Evaluation core; accepts a preloaded model to avoid repeated disk loading in the API."""
-    env_kwargs = {"seed": seed}
+    env_kwargs: dict = {"seed": seed}
     if steps_per_episode is not None:
         env_kwargs["steps_per_episode"] = steps_per_episode
+    if price_multipliers:
+        env_kwargs["price_multipliers"] = price_multipliers
 
     agent_env = KhorasanEnergyEnv(**env_kwargs)
     baseline_env = KhorasanEnergyEnv(**env_kwargs)

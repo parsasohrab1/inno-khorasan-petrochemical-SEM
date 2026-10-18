@@ -42,6 +42,25 @@
   input,button{font:inherit;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text)}
   button{background:var(--accent);color:#fff;border:0;cursor:pointer}
   #err{color:var(--bad);min-height:1.2em;font-size:.85rem}
+  #tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  #tabs button{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  #tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .tab{display:none} .tab.active{display:block}
+  .tbl{overflow-x:auto;margin-bottom:12px}
+  .tbl th{text-align:right;font-weight:600;color:var(--muted);font-size:.78rem;padding:6px;border-bottom:1px solid var(--border);white-space:nowrap}
+  .tbl td{vertical-align:top}
+  .pill{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;border:1px solid var(--border)}
+  .pill.ok,.pill.active{color:var(--good);border-color:var(--good)}
+  .pill.reorder,.pill.medium,.pill.negotiation{color:var(--warn);border-color:var(--warn)}
+  .pill.critical,.pill.high{color:var(--bad);border-color:var(--bad)}
+  .pos{color:var(--good)} .neg{color:var(--bad)}
+  .banner{border:1px dashed var(--warn);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:.82rem;margin-bottom:12px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .row input,.row select{flex:1 1 130px;min-width:0}
+  td input{width:90px}
+  h3{font-size:.9rem;margin:14px 0 6px}
+  ul.list{margin:4px 0 0;padding-inline-start:18px}
+  a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -66,6 +85,15 @@
 </header>
 
 <main>
+  <nav id="tabs">
+    <button data-tab="live" class="active">داده زنده</button>
+    <button data-tab="inv">مواد اولیه، انبارگردانی و خرید</button>
+    <button data-tab="cust">مشتریان</button>
+    <button data-tab="mkt">توسعه بازار</button>
+    <button data-tab="stock">نماد بورسی</button>
+  </nav>
+
+  <div id="tab-live" class="tab active">
   <section class="kpis">
     <div class="card kpi"><div class="label">سود لحظه‌ای</div><div class="value" id="k-profit">—</div><div class="unit">میلیون ریال / گام</div></div>
     <div class="card kpi"><div class="label">مصرف انرژی ریفرمر</div><div class="value" id="k-energy">—</div><div class="unit">GJ/h</div></div>
@@ -88,6 +116,76 @@
     <div class="card"><h2>آخرین اقدام کنترلی عامل RL</h2><table id="actions"></table></div>
   </section>
   <div class="note">داده‌های این داشبورد خروجی شبیه‌ساز فیزیک-آگاه است، نه SCADA واقعی.</div>
+  </div>
+
+  <div id="tab-inv" class="tab">
+    <div class="banner">داده‌های موجودی، فروشندگان و قیمت‌ها نمونهٔ نمایشی هستند، نه داده واقعی انبار/ERP. با «ثبت شمارش» موجودی واقعی را وارد کنید.</div>
+    <div class="card"><h2>مواد اولیه و موجودی انبار</h2><div class="tbl"><table id="mat-table"></table></div></div>
+    <div class="card" style="margin-top:12px"><h2>لیست خرید از فروشندگان</h2><div id="po-summary" class="note"></div><div class="tbl"><table id="po-table"></table></div></div>
+    <div class="grid" style="margin-top:12px">
+      <div class="card"><h2>تاریخچه انبارگردانی</h2><div class="tbl"><table id="count-table"></table></div></div>
+      <div class="card"><h2>فروشندگان</h2><div class="tbl"><table id="vendor-table"></table></div></div>
+    </div>
+  </div>
+
+  <div id="tab-cust" class="tab">
+    <div class="banner">فهرست مشتریان نمونهٔ نمایشی (در سطح بخش/منطقه) است؛ مشتریان واقعی را با فرم زیر اضافه کنید.</div>
+    <section class="kpis" id="cust-kpis"></section>
+    <div class="card"><h2>مشتریان فعلی</h2><div class="tbl"><table id="cust-current"></table></div></div>
+    <div class="card" style="margin-top:12px"><h2>مشتریان آینده (بالقوه)</h2><div class="tbl"><table id="cust-prospect"></table></div></div>
+    <div class="card" style="margin-top:12px"><h2>افزودن مشتری</h2>
+      <form id="cust-form"><div class="row">
+        <input id="cf-name" placeholder="نام مشتری" required>
+        <select id="cf-market"><option value="domestic">داخلی</option><option value="export">خارجی (صادراتی)</option></select>
+        <select id="cf-status"><option value="current">فعلی</option><option value="prospect">آینده (بالقوه)</option></select>
+      </div><div class="row">
+        <input id="cf-products" placeholder="محصولات (با ویرگول: urea, melamine)">
+        <input id="cf-volume" type="number" min="0" placeholder="حجم سالانه (تن)">
+        <input id="cf-region" placeholder="منطقه">
+      </div><div class="row">
+        <input id="cf-stage" placeholder="مرحله (lead / negotiation / active)">
+        <input id="cf-next" placeholder="اقدام بعدی">
+        <button type="submit">افزودن</button>
+      </div><div id="cf-msg" class="note"></div></form>
+    </div>
+  </div>
+
+  <div id="tab-mkt" class="tab">
+    <div class="banner">ضرایب سناریوها فرضی‌اند و پیش‌بینی شرایط اقتصادی واقعی نیستند؛ نتایج حساسیت نسبی شبیه‌ساز (کالیبره‌نشده) را نشان می‌دهند. پیشنهادها فقط وقتی نمایش داده می‌شوند که اثر محاسبه‌شده از آستانه (±۱۰٪) بگذرد.</div>
+    <div class="card"><h2>سناریوهای اقتصادی (عامل RL آموزش‌دیده)</h2><div id="mkt-status" class="note">در حال محاسبه…</div>
+      <div class="chart-box"><canvas id="c-scn"></canvas></div>
+      <div class="tbl"><table id="scn-table"></table></div></div>
+    <div class="grid" style="margin-top:12px">
+      <div class="card"><h2>پیشنهادهای توسعه بازار و مدیریت ریسک</h2><div id="mkt-recs"></div></div>
+      <div class="card"><h2>سناریوی دلخواه (ضریب قیمت‌ها)</h2>
+        <form id="scn-form"><div class="row">
+          <input id="sf-gas" type="number" step="0.05" value="1" title="گاز"><input id="sf-electricity" type="number" step="0.05" value="1" title="برق">
+          <input id="sf-ammonia" type="number" step="0.05" value="1" title="آمونیاک"><input id="sf-urea" type="number" step="0.05" value="1" title="اوره">
+          <input id="sf-melamine" type="number" step="0.05" value="1" title="ملامین"><input id="sf-carbon" type="number" step="0.05" value="1" title="کربن">
+        </div><div class="note">به‌ترتیب: گاز، برق، آمونیاک، اوره، ملامین، کربن (۱ = بدون تغییر)</div>
+        <div class="row"><button type="submit">اجرای سناریو</button></div><div id="sf-result" class="note"></div></form>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-stock" class="tab">
+    <div class="grid">
+      <div class="card"><h2>نماد بورسی</h2><table id="stock-info"></table>
+        <h3>منابع</h3><ul class="list" id="stock-sources"></ul>
+        <h3>پیوندهای رسمی (قیمت لحظه‌ای و صورت‌های مالی)</h3><ul class="list" id="stock-links"></ul></div>
+      <div class="card"><h2>ورودی‌های بازار</h2>
+        <form id="stock-form"><div class="row">
+          <input id="sk-price" type="number" min="0" step="any" placeholder="قیمت سهم (ریال)">
+          <input id="sk-shares" type="number" min="0" step="any" placeholder="تعداد سهام">
+          <button type="submit">ثبت</button></div></form>
+        <div id="stock-cap" class="kpi" style="margin-top:10px"></div>
+        <div class="note" id="stock-note"></div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>حساسیت نسبی سود شبیه‌سازی‌شده به سناریوها</h2>
+      <div class="tbl"><table id="stock-sens"></table></div>
+      <div class="note" id="stock-sens-note"></div>
+      <div class="note">این بخش ارزش‌گذاری یا توصیه خرید/فروش سهام نیست.</div></div>
+  </div>
 </main>
 
 <script>
@@ -170,7 +268,9 @@ function render(data){
   }));
 }
 
+let currentTab = 'live';
 async function poll(){
+  if(currentTab !== 'live') return;
   try{
     const r = await fetch('/live/step', {headers:{Authorization:'Bearer '+token}});
     if(r.status === 401){ logout(); return; }
@@ -179,6 +279,131 @@ async function poll(){
   }catch(e){ $('live').textContent = '○ قطع ارتباط'; }
 }
 function logout(){ clearInterval(timer); token = null; $('login').style.display = 'flex'; }
+
+/* ---------- shared helpers for the business tabs ---------- */
+function el(tag, text, cls){ const e = document.createElement(tag); if(text !== undefined && text !== null) e.textContent = text; if(cls) e.className = cls; return e; }
+function fillTable(table, headers, rows){
+  const thead = el('thead'), hr = el('tr');
+  headers.forEach(h => hr.append(el('th', h))); thead.append(hr);
+  const tbody = el('tbody');
+  rows.forEach(cells => { const tr = el('tr'); cells.forEach(c => { const td = el('td'); if(c instanceof Node) td.append(c); else { td.textContent = c; if(typeof c === 'string' && /^[\d.,%+\-−\s]+$/.test(c)) td.className = 'num'; } tr.append(td); }); tbody.append(tr); });
+  table.replaceChildren(thead, tbody);
+}
+const pill = (txt, cls) => el('span', txt, 'pill ' + cls);
+const fa = {ok:'کافی', reorder:'نیاز به سفارش', critical:'بحرانی', pipeline:'خط لوله', domestic:'داخلی', export:'خارجی', foreign:'خارجی',
+  current:'فعلی', prospect:'آینده', active:'فعال', negotiation:'مذاکره', lead:'سرنخ'};
+const T = k => fa[k] || k;
+const M = v => fmt(v/1e6, 1);              // million IRR
+const B = v => fmt(v/1e9, 1);              // billion IRR
+const signed = (v,d=1) => (v>0?'+':'') + fmt(v,d) + '٪';
+async function api(path, opts={}){
+  const r = await fetch(path, {...opts, headers:{Authorization:'Bearer '+token, 'Content-Type':'application/json', ...(opts.headers||{})}});
+  if(r.status === 401){ logout(); throw new Error('unauthorized'); }
+  if(!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || r.statusText);
+  return r.json();
+}
+const loaded = {};
+
+/* ---------- inventory / purchasing ---------- */
+async function loadInventory(){
+  const [m, po, v] = await Promise.all([api('/materials'), api('/purchase-list'), api('/vendors')]);
+  fillTable($('mat-table'), ['ماده','واحد','موجودی دفتری','مصرف روزانه','روز پوشش','وضعیت','شمارش واقعی'],
+    m.materials.map(x => {
+      const form = el('span'); const inp = el('input'); inp.type='number'; inp.min='0'; inp.placeholder='مقدار';
+      const btn = el('button','ثبت شمارش'); btn.style.padding='3px 8px';
+      btn.onclick = async () => { if(inp.value==='') return; try{ await api('/inventory/count',{method:'POST',body:JSON.stringify({material_id:x.id,counted_qty:Number(inp.value)})}); loadInventory(); }catch(e){ alert(e.message); } };
+      if(x.supply === 'pipeline') form.append(el('span','—')); else form.append(inp, btn);
+      return [x.name_fa, x.unit, x.stock===null?'—':fmt(x.stock,0), fmt(x.daily_use,0), x.days_cover===null?'—':fmt(x.days_cover,1), pill(T(x.status), x.status), form];
+    }));
+  $('po-summary').textContent = po.lines.length ? ('جمع هزینه پیشنهادی: ' + B(po.total_cost_irr) + ' میلیارد ریال — سفارش وقتی پوشش موجودی از زمان تحویل + ' + po.params.safety_days + ' روز کمتر شود؛ مقدار برای ' + po.params.target_cover_days + ' روز پوشش پس از تحویل.') : 'در حال حاضر هیچ ماده‌ای نیاز به سفارش ندارد.';
+  fillTable($('po-table'), ['فوریت','ماده','روز پوشش','فروشنده پیشنهادی','مبدأ','تعداد سفارش','قیمت واحد (ریال)','زمان تحویل (روز)','هزینه کل (میلیون ریال)','جایگزین‌ها'],
+    po.lines.map(l => { const r = l.recommended;
+      const alts = l.alternatives.map(a => a.vendor_name + ' — ' + M(a.total_cost_irr) + 'M / ' + a.lead_time_days + ' روز').join('؛ ') || '—';
+      return [pill(l.urgency==='critical'?'بحرانی':'سفارش', l.urgency), l.name_fa, fmt(l.days_cover,1), r.vendor_name, T(r.origin), fmt(r.order_qty,0)+' '+l.unit, fmt(r.unit_price_irr,0), String(r.lead_time_days), M(r.total_cost_irr), alts]; }));
+  fillTable($('count-table'), ['زمان','ماده','دفتری','شمارش','اختلاف'],
+    m.stocktakes.map(s => [s.ts.replace('T',' ').slice(0,16), s.name_fa, fmt(s.book_qty,0), fmt(s.counted_qty,0), el('span', fmt(s.variance,0)+(s.variance_pct===null?'':' ('+signed(s.variance_pct,1)+')'), s.variance<0?'neg':(s.variance>0?'pos':''))]));
+  fillTable($('vendor-table'), ['فروشنده','مبدأ','دسته','امتیاز'], v.vendors.map(x => [x.name, T(x.origin), x.category, String(x.rating)]));
+}
+
+/* ---------- customers ---------- */
+async function loadCustomers(){
+  const {customers} = await api('/customers');
+  const sum = (mk, st) => customers.filter(c => c.market===mk && c.status===st).reduce((a,c) => a + (c.annual_volume_ton||0), 0);
+  $('cust-kpis').replaceChildren(...[['داخلی — فعلی','domestic','current'],['خارجی — فعلی','export','current'],['داخلی — آینده','domestic','prospect'],['خارجی — آینده','export','prospect']].map(([lbl,mk,st]) => {
+    const d = el('div',null,'card kpi'); d.append(el('div',lbl,'label'), el('div',fmt(sum(mk,st),0),'value'), el('div','تن در سال','unit')); return d; }));
+  const row = c => [c.name + (c.sample ? ' ⓘ' : ''), pill(T(c.market), c.market==='export'?'medium':'ok'), c.products.join(', '), fmt(c.annual_volume_ton,0), c.region, pill(T(c.stage), c.stage), c.next_step];
+  const heads = ['مشتری','بازار','محصولات','حجم سالانه (تن)','منطقه','مرحله','اقدام بعدی'];
+  fillTable($('cust-current'), heads, customers.filter(c => c.status==='current').map(row));
+  fillTable($('cust-prospect'), heads, customers.filter(c => c.status==='prospect').map(row));
+}
+$('cust-form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  try{
+    await api('/customers',{method:'POST',body:JSON.stringify({name:$('cf-name').value, market:$('cf-market').value, status:$('cf-status').value,
+      products:$('cf-products').value.split(',').map(s=>s.trim()).filter(Boolean), annual_volume_ton:Number($('cf-volume').value||0),
+      region:$('cf-region').value, stage:$('cf-stage').value||'lead', next_step:$('cf-next').value})});
+    $('cf-msg').textContent = 'مشتری اضافه شد.'; ev.target.reset(); loadCustomers();
+  }catch(e){ $('cf-msg').textContent = 'خطا: ' + e.message; }
+});
+
+/* ---------- market development ---------- */
+let scnChart = null;
+async function loadMarket(){
+  $('mkt-status').textContent = 'در حال اجرای سناریوها با عامل RL (چند ثانیه)…';
+  const d = await api('/market/scenarios');
+  $('mkt-status').textContent = 'سود روزانه و برآورد سالانه (ضریب بهره‌برداری ' + d.assumptions.operating_factor + '، ' + d.assumptions.episodes_per_scenario + ' اپیزود برای هر سناریو).';
+  const rows = d.scenarios;
+  fillTable($('scn-table'), ['سناریو','توضیح','سود روزانه (م. ریال)','تغییر نسبت به پایه','برآورد سالانه (میلیارد ریال)','انتشار روزانه (تن)','عامل در برابر baseline'],
+    rows.map(r => [r.name, r.description, M(r.agent_daily_profit_IRR), el('span', r.id==='base'?'—':signed(r.delta_vs_base_pct), r.delta_vs_base_pct<0?'neg':(r.delta_vs_base_pct>0?'pos':'')), B(r.annual_profit_est_IRR), fmt(r.agent_daily_emissions_ton,0), signed(r.agent_vs_baseline_pct)]));
+  const css = getComputedStyle(document.documentElement), txt = css.getPropertyValue('--muted').trim(), grid = css.getPropertyValue('--border').trim();
+  const sc = rows.filter(r => r.id !== 'base');
+  const cfg = {labels: sc.map(r => r.name), datasets:[{label:'تغییر سود نسبت به پایه (٪)', data: sc.map(r => r.delta_vs_base_pct),
+    backgroundColor: sc.map(r => r.delta_vs_base_pct >= 0 ? css.getPropertyValue('--good').trim() : css.getPropertyValue('--bad').trim())}]};
+  if(scnChart){ scnChart.data = cfg; scnChart.update('none'); }
+  else scnChart = new Chart($('c-scn'), {type:'bar', data:cfg, options:{animation:false, responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:txt}, grid:{color:grid}}, y:{ticks:{color:txt}, grid:{color:grid}}}}});
+  $('mkt-recs').replaceChildren(...(d.recommendations.length ? d.recommendations.map(r => {
+    const c = el('div', null, 'alert ' + (r.kind==='opportunity' ? '' : (r.level==='high'?'high':'mid')));
+    c.append(el('b', (r.kind==='opportunity'?'فرصت: ':'ریسک: ') + r.scenario + ' (' + signed(r.impact_pct) + ')'));
+    const ul = el('ul', null, 'list'); r.actions.forEach(a => ul.append(el('li', a))); c.append(ul); return c;
+  }) : [el('div','هیچ سناریویی از آستانه ±۱۰٪ عبور نکرد.','ok')]));
+}
+$('scn-form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const mult = {}; ['gas','electricity','ammonia','urea','melamine','carbon'].forEach(k => mult[k] = Number($('sf-'+k).value));
+  $('sf-result').textContent = 'در حال اجرا…';
+  try{
+    const r = await api('/market/scenarios/custom',{method:'POST',body:JSON.stringify({name:'سناریوی دلخواه', multipliers:mult})});
+    $('sf-result').textContent = 'سود روزانه: ' + M(r.agent_daily_profit_IRR) + ' م. ریال — تغییر نسبت به پایه: ' + signed(r.delta_vs_base_pct) + ' — برآورد سالانه: ' + B(r.annual_profit_est_IRR) + ' میلیارد ریال';
+  }catch(e){ $('sf-result').textContent = 'خطا: ' + e.message; }
+});
+
+/* ---------- stock symbol ---------- */
+async function loadStock(){
+  const s = await api('/stock/info');
+  fillTable($('stock-info'), ['مورد','مقدار'], [['شرکت', s.company_fa], ['نماد', s.symbol_fa + ' (' + s.symbol_latin + ')'], ['بازار', s.market], ['سابقه پذیرش', s.history], ['شرکت مادر', s.parent]]);
+  $('stock-sources').replaceChildren(...s.sources.map(x => { const li = el('li'), a = el('a', x.title); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; li.append(a); return li; }));
+  $('stock-links').replaceChildren(...s.official_links.map(x => { const li = el('li'), a = el('a', x.title); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; li.append(a); return li; }));
+  if(s.inputs.price_irr) $('sk-price').value = s.inputs.price_irr;
+  if(s.inputs.shares) $('sk-shares').value = s.inputs.shares;
+  $('stock-cap').replaceChildren(...(s.market_cap_irr ? [el('div','ارزش بازار','label'), el('div', B(s.market_cap_irr) + ' میلیارد ریال','value')] : [el('div','برای محاسبه ارزش بازار قیمت و تعداد سهام را وارد کنید.','note')]));
+  $('stock-note').textContent = s.note;
+  fillTable($('stock-sens'), ['سناریو','اثر نسبی بر سود شبیه‌سازی‌شده'], s.sensitivity.map(x => [x.name, el('span', signed(x.earnings_impact_pct), x.earnings_impact_pct<0?'neg':'pos')]));
+  $('stock-sens-note').textContent = s.sensitivity_note;
+}
+$('stock-form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  try{ await api('/stock/inputs',{method:'POST',body:JSON.stringify({price_irr:Number($('sk-price').value)||null, shares:Number($('sk-shares').value)||null})}); loadStock(); }
+  catch(e){ alert(e.message); }
+});
+
+/* ---------- tabs ---------- */
+const loaders = {inv:loadInventory, cust:loadCustomers, mkt:loadMarket, stock:loadStock};
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
+  currentTab = b.dataset.tab;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + currentTab));
+  if(loaders[currentTab]) loaders[currentTab]().catch(e => { if(e.message !== 'unauthorized') console.error(e); });
+}));
 
 $('loginForm').addEventListener('submit', async ev => {
   ev.preventDefault();
