@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>داشبورد SEMS پتروشیمی خراسان</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#ffffff; --text:#14202b; --muted:#5d6b78; --border:#dde3e9;
+    --accent:#0b6bcb; --good:#1a7f4b; --warn:#b26a00; --bad:#c0392b;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f151b; --card:#18212a; --text:#e6edf3; --muted:#93a1ae; --border:#27333f;
+           --accent:#4da3ff; --good:#3fb97a; --warn:#e0a03a; --bad:#ef6b5b; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif;line-height:1.6}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);background:var(--card)}
+  h1{font-size:1.1rem;margin:0}
+  .badge{font-size:.8rem;padding:2px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+  .badge.live{color:var(--good);border-color:var(--good)}
+  main{padding:16px;max-width:1280px;margin:0 auto}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px}
+  .kpi .label{color:var(--muted);font-size:.8rem}
+  .kpi .value{font-size:1.4rem;font-weight:700;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+  .kpi .unit{color:var(--muted);font-size:.75rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin-bottom:16px}
+  .chart-box{position:relative;height:240px}
+  h2{font-size:.95rem;margin:0 0 8px}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  td{padding:4px 6px;border-bottom:1px solid var(--border)}
+  td.num{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+  .alert{padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:.85rem;border:1px solid var(--border)}
+  .alert.high{border-color:var(--bad);color:var(--bad)}
+  .alert.mid{border-color:var(--warn);color:var(--warn)}
+  .ok{color:var(--good)}
+  .note{color:var(--muted);font-size:.78rem;margin-top:8px}
+  #login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  #login form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+  input,button{font:inherit;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text)}
+  button{background:var(--accent);color:#fff;border:0;cursor:pointer}
+  #err{color:var(--bad);min-height:1.2em;font-size:.85rem}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form id="loginForm" class="card">
+    <h1>ورود به داشبورد SEMS</h1>
+    <input id="u" name="username" autocomplete="username" placeholder="نام کاربری" required>
+    <input id="p" name="password" type="password" autocomplete="current-password" placeholder="رمز عبور" required>
+    <button type="submit">ورود</button>
+    <div id="err"></div>
+  </form>
+</div>
+
+<header>
+  <h1>سامانه مدیریت انرژی هوشمند — پتروشیمی خراسان</h1>
+  <div>
+    <span class="badge" id="model">مدل: —</span>
+    <span class="badge live" id="live">● زنده (شبیه‌سازی)</span>
+    <span class="badge" id="clock">زمان شبیه‌سازی: —</span>
+  </div>
+</header>
+
+<main>
+  <section class="kpis">
+    <div class="card kpi"><div class="label">سود لحظه‌ای</div><div class="value" id="k-profit">—</div><div class="unit">میلیون ریال / گام</div></div>
+    <div class="card kpi"><div class="label">مصرف انرژی ریفرمر</div><div class="value" id="k-energy">—</div><div class="unit">GJ/h</div></div>
+    <div class="card kpi"><div class="label">انتشار CO₂</div><div class="value" id="k-co2">—</div><div class="unit">ton/h</div></div>
+    <div class="card kpi"><div class="label">SEC آمونیاک</div><div class="value" id="k-sec-a">—</div><div class="unit">GJ/ton</div></div>
+    <div class="card kpi"><div class="label">SEC اوره</div><div class="value" id="k-sec-u">—</div><div class="unit">GJ/ton</div></div>
+    <div class="card kpi"><div class="label">بازده ریفرمر</div><div class="value" id="k-eff">—</div><div class="unit">نسبی</div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><h2>مصرف انرژی (GJ/h)</h2><div class="chart-box"><canvas id="c-energy"></canvas></div></div>
+    <div class="card"><h2>انتشار CO₂ (ton/h)</h2><div class="chart-box"><canvas id="c-co2"></canvas></div></div>
+    <div class="card"><h2>تولید (ton/h)</h2><div class="chart-box"><canvas id="c-prod"></canvas></div></div>
+    <div class="card"><h2>سود هر گام (میلیون ریال)</h2><div class="chart-box"><canvas id="c-profit"></canvas></div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><h2>هشدارهای پیشگیرانه</h2><div id="alerts"></div>
+      <div class="note">هشدار وقتی SEC بیش از ۵٪ از شاخص هدف (بخش ۱-۲ SRS) بالاتر باشد. شبیه‌ساز با داده واقعی کالیبره نشده، بنابراین انحراف زیاد انتظار می‌رود.</div></div>
+    <div class="card"><h2>آخرین اقدام کنترلی عامل RL</h2><table id="actions"></table></div>
+  </section>
+  <div class="note">داده‌های این داشبورد خروجی شبیه‌ساز فیزیک-آگاه است، نه SCADA واقعی.</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let token = null, timer = null;
+
+const ACTION_LABELS = {
+  S_C_ratio:"نسبت بخار به کربن", T_primary_reformer:"دمای ریفرمر اولیه (°C)",
+  T_secondary_reformer:"دمای ریفرمر ثانویه (°C)", P_ammonia_reactor:"فشار راکتور (bar)",
+  secondary_air_pct:"هوای ریفرمر ثانویه (%)", cooling_water_temp_target:"دمای هدف آب خنک (°C)",
+  cooling_water_flow_pct:"دبی آب خنک (%)", compressor_speed_pct:"سرعت کمپرسور (%)",
+  heat_recovery_ratio_pct:"بازیابی حرارت (%)", aux_fuel_pct:"سوخت کمکی (%)",
+  control_valve_pct:"شیرهای کنترلی (%)"
+};
+
+function mkChart(id, datasets){
+  const css = getComputedStyle(document.documentElement);
+  const grid = css.getPropertyValue('--border').trim(), txt = css.getPropertyValue('--muted').trim();
+  return new Chart($(id), {
+    type:'line',
+    data:{labels:[], datasets: datasets.map(d => ({...d, pointRadius:0, borderWidth:2, tension:.25}))},
+    options:{animation:false, responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:datasets.length>1, labels:{color:txt}}},
+      scales:{x:{ticks:{color:txt, maxTicksLimit:6}, grid:{color:grid}}, y:{ticks:{color:txt}, grid:{color:grid}}}}
+  });
+}
+const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+const good = () => getComputedStyle(document.documentElement).getPropertyValue('--good').trim();
+const warn = () => getComputedStyle(document.documentElement).getPropertyValue('--warn').trim();
+let charts = null;
+function initCharts(){
+  charts = {
+    energy: mkChart('c-energy',[{label:'انرژی', data:[], borderColor:accent()}]),
+    co2: mkChart('c-co2',[{label:'CO₂', data:[], borderColor:warn()}]),
+    prod: mkChart('c-prod',[
+      {label:'آمونیاک', data:[], borderColor:accent()},
+      {label:'اوره', data:[], borderColor:good()},
+      {label:'ملامین', data:[], borderColor:warn()}]),
+    profit: mkChart('c-profit',[{label:'سود', data:[], borderColor:good()}])
+  };
+}
+function setSeries(chart, labels, ...series){
+  chart.data.labels = labels;
+  series.forEach((s,i) => chart.data.datasets[i].data = s);
+  chart.update('none');
+}
+const fmt = (v,d=1) => Number(v).toLocaleString('en-US',{maximumFractionDigits:d});
+
+function render(data){
+  const h = data.history, l = data.latest;
+  const labels = h.map(p => p.tick);
+  setSeries(charts.energy, labels, h.map(p => p.energy_GJ));
+  setSeries(charts.co2, labels, h.map(p => p.emissions_ton));
+  setSeries(charts.prod, labels, h.map(p => p.ammonia_flow), h.map(p => p.urea_flow), h.map(p => p.melamine_flow));
+  setSeries(charts.profit, labels, h.map(p => p.profit_IRR/1e6));
+
+  $('k-profit').textContent = fmt(l.profit_IRR/1e6, 2);
+  $('k-energy').textContent = fmt(l.energy_GJ, 0);
+  $('k-co2').textContent = fmt(l.emissions_ton, 1);
+  $('k-sec-a').textContent = fmt(l.SEC_ammonia, 1);
+  $('k-sec-u').textContent = fmt(l.SEC_urea, 1);
+  $('k-eff').textContent = fmt(l.reformer_efficiency, 3);
+  const m = l.simulated_minutes, hh = Math.floor(m/60)%24, mm = m%60;
+  $('clock').textContent = 'زمان شبیه‌سازی: روز ' + (Math.floor(m/1440)+1) + ' — ' +
+      String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
+  $('model').textContent = data.model_status === 'trained_ppo_model' ? 'مدل: PPO آموزش‌دیده' : 'مدل: baseline (بدون آموزش)';
+
+  $('alerts').replaceChildren(...(l.alerts.length ? l.alerts.map(a => {
+    const d = document.createElement('div');
+    d.className = 'alert ' + (a.severity === 'بالا' ? 'high' : 'mid');
+    d.textContent = a.message;
+    return d;
+  }) : [Object.assign(document.createElement('div'), {className:'ok', textContent:'✓ بدون هشدار'})]));
+
+  $('actions').replaceChildren(...Object.entries(l.action).map(([k,v]) => {
+    const tr = document.createElement('tr');
+    const a = document.createElement('td'); a.textContent = ACTION_LABELS[k] || k;
+    const b = document.createElement('td'); b.className = 'num'; b.textContent = fmt(v, 2);
+    tr.append(a,b); return tr;
+  }));
+}
+
+async function poll(){
+  try{
+    const r = await fetch('/live/step', {headers:{Authorization:'Bearer '+token}});
+    if(r.status === 401){ logout(); return; }
+    render(await r.json());
+    $('live').textContent = '● زنده (شبیه‌سازی)';
+  }catch(e){ $('live').textContent = '○ قطع ارتباط'; }
+}
+function logout(){ clearInterval(timer); token = null; $('login').style.display = 'flex'; }
+
+$('loginForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  $('err').textContent = '';
+  const body = new URLSearchParams({username:$('u').value, password:$('p').value});
+  const r = await fetch('/auth/token', {method:'POST', body});
+  if(!r.ok){ $('err').textContent = 'نام کاربری یا رمز عبور نادرست است'; return; }
+  token = (await r.json()).access_token;
+  $('login').style.display = 'none';
+  if(!charts) initCharts();
+  poll(); timer = setInterval(poll, 2000);
+});
+</script>
+</body>
+</html>

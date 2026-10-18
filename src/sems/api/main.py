@@ -9,10 +9,14 @@ SCADA/OPC UA connection (see the README for the requirements traceability matrix
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from fastapi.security import OAuth2PasswordRequestForm
 
 from sems.api import deps, security
+from sems.api.live import LiveSimulator
 from sems.api.schemas import (
     ActionSpaceInfo,
     AlertsResponse,
@@ -37,6 +41,23 @@ REPORT_PERIOD_STEPS = {
     "weekly": STEPS_PER_EPISODE * 7,
     "monthly": STEPS_PER_EPISODE * 30,
 }
+
+
+_live = LiveSimulator()
+_DASHBOARD_HTML = Path(__file__).parent / "static" / "index.html"
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def dashboard() -> HTMLResponse:
+    return HTMLResponse(_DASHBOARD_HTML.read_text(encoding="utf-8"))
+
+
+@app.get("/live/step")
+def live_step(_user: str = Depends(security.get_current_user)) -> dict:
+    """یک گام شبیه‌سازی زنده را جلو می‌برد و KPIها + تاریخچه اخیر را برمی‌گرداند."""
+    result = _live.step(deps.get_model())
+    result["model_status"] = deps.model_status()
+    return result
 
 
 @app.get("/health")

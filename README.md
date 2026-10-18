@@ -619,6 +619,9 @@ tests/                      pytest for simulator, env and API
 ### 4-2. Installation and Running
 
 ```bash
+# Recommended: use a separate virtual environment (torch/numpy/bcrypt versions are pinned in requirements.txt)
+python -m venv .venv
+.venv\Scripts\activate        # on Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 pip install -e .
 
@@ -657,7 +660,7 @@ pytest tests/
 | TLS 1.3 encryption | ❌ Outside the repo scope | Must be provided at the deployment layer (reverse proxy/ingress) |
 | Real connection to SCADA/OPC UA/Modbus/Profinet/DCS | ❌ Outside the repo scope | Requires real industrial hardware/infrastructure |
 | Industrial 99.99% availability | ❌ Outside the repo scope | The responsibility of the deployment/infrastructure layer, not the application code |
-| Energy management dashboard (web) | ❌ Outside the scope of this delivery | The API is ready; it can be consumed in a later delivery |
+| Energy management dashboard (web) | ✅ Implemented (live simulator data) | `GET /` (dashboard) and `GET /live/step`; open `http://localhost:8000` after starting the API — not real SCADA data |
 
 ### 4-4. Known Limitation: SEC Unit Scale Mismatch
 
