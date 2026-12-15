@@ -13,10 +13,15 @@ build/
 # SEMS runtime outputs
 /data/*
 !/data/.gitkeep
+!/data/DATA.md
 /models/*
 !/models/.gitkeep
 /reports/*
 !/reports/.gitkeep
+!/reports/results.json
+!/reports/maturity5/
+!/reports/maturity5/**
+/reports/maturity5/**/*.csv
 
 # Confidential - never commit
 /private/

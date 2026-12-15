@@ -1,0 +1,139 @@
+{
+  "product": "khorasan-sem",
+  "maturity_level": 5,
+  "claim": "Integrated software prototype for industrial energy\u2013carbon forecasting and offline curtailment decision support, validated on real UCI Steel Industry Energy Consumption with temporal held-out evaluation, bootstrap uncertainty, baselines, and external method-transfer check on UCI Appliances Energy Prediction. Not petrochemical plant deployment, not closed-loop SCADA control, and not a calibrated Khorasan ammonia/urea SEC study.",
+  "mutex_note": "Distinct from iEMS/ccus/applied-energy-petro (different dataset and claim) and from pumpsave (UCI hydraulic efficiency, not steel industry energy).",
+  "generated_utc": "2026-12-15T06:53:40Z",
+  "primary_dataset": {
+    "name": "Steel Industry Energy Consumption Dataset",
+    "doi": "10.24432/C52G8C",
+    "url": "https://archive.ics.uci.edu/static/public/851/steel+industry+energy+consumption.zip",
+    "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+    "sha256_zip": "d82d28b33780ff1582507fcf08ae764ff648af459d58234370c551e62aadeaef",
+    "accessed_utc": "2026-12-15T06:53:37Z",
+    "n_rows_after_lags": 34944,
+    "train_n": 29701,
+    "test_n": 5243
+  },
+  "forecast_heldout_usage_kwh": {
+    "persistence_lag1": {
+      "name": "persistence_lag1",
+      "mae": 5.056109097844746,
+      "rmse": 11.654034157729791,
+      "mape": 20.103786299718145,
+      "n": 5243
+    },
+    "seasonal_naive_1day": {
+      "name": "seasonal_naive_1day",
+      "mae": 14.457299256151058,
+      "rmse": 26.796292677866735,
+      "mape": 135.74255917425558,
+      "n": 5243
+    },
+    "ridge": {
+      "name": "ridge",
+      "mae": 4.427132813423803,
+      "rmse": 5.996901885455456,
+      "mape": 62.75016868487187,
+      "n": 5243
+    },
+    "hist_gradient_boosting": {
+      "name": "hist_gradient_boosting",
+      "mae": 0.8288340943274479,
+      "rmse": 1.6058057294329895,
+      "mape": 6.017165026781086,
+      "n": 5243
+    },
+    "hgb_mae_bootstrap_ci95": {
+      "mae_point": 0.8288340943274479,
+      "mae_ci95_low": 0.7898091011635853,
+      "mae_ci95_high": 0.8606915263276562,
+      "n_boot": 400
+    },
+    "validation_model_selection": {
+      "ridge_mae": 5.699935269925061,
+      "hgb_mae": 0.5620827374364977,
+      "selected": "hist_gradient_boosting"
+    }
+  },
+  "forecast_heldout_co2_t": {
+    "name": "hgb_co2",
+    "mae": 0.0009337998797523626,
+    "rmse": 0.0019010314476747374,
+    "mape": 10.83822970072734,
+    "n": 5243
+  },
+  "offline_policy_test": {
+    "baseline": {
+      "energy_kwh": 129009.30000000002,
+      "co2_t": 52.86,
+      "mean_reward": -25.110108716383753
+    },
+    "rule_lightload_curtail": {
+      "energy_kwh": 127851.38399999999,
+      "co2_t": 52.3224,
+      "mean_reward": -24.88413198550448,
+      "curtail_step_fraction": 0.027083730688537096,
+      "savings_vs_baseline": {
+        "energy_reduction_pct": 0.8975445956221966,
+        "co2_reduction_pct": 1.0170261066969308,
+        "reward_uplift_pct": 0.8999432596316342,
+        "curtail_step_fraction": 0.027083730688537096
+      }
+    },
+    "tabular_q_curtail": {
+      "energy_kwh": 126466.68960000001,
+      "co2_t": 52.232400000000005,
+      "mean_reward": -24.619170246042344,
+      "curtail_step_fraction": 0.540720961281709,
+      "savings_vs_baseline": {
+        "energy_reduction_pct": 1.9708737277080062,
+        "co2_reduction_pct": 1.187287173666277,
+        "reward_uplift_pct": 1.9551427510191648,
+        "curtail_step_fraction": 0.540720961281709
+      }
+    },
+    "constraint": "Curtailment actions allowed only on Light_Load steps (proxy production constraint)."
+  },
+  "external_validation": {
+    "dataset": "Appliances Energy Prediction",
+    "doi": "10.24432/C5VT59",
+    "note": "External check uses the same forecasting method family (HGB + persistence) on Appliances Energy Prediction. Feature spaces differ; steel model weights are not reused. CO2_proxy in appliances frame is NOT used as a measured emission.",
+    "persistence": {
+      "name": "appliances_persistence",
+      "mae": 0.026714285714285715,
+      "rmse": 0.0667745725363702,
+      "mape": 21.49894270051989,
+      "n": 2940
+    },
+    "hist_gradient_boosting": {
+      "name": "appliances_hgb",
+      "mae": 0.025569835585998627,
+      "rmse": 0.05949489098943039,
+      "mape": 21.83190194927726,
+      "n": 2940
+    },
+    "hgb_mae_bootstrap": {
+      "mae_point": 0.025569835585998627,
+      "mae_ci95_low": 0.023643015167014322,
+      "mae_ci95_high": 0.027543160189282143,
+      "n_boot": 400
+    },
+    "improvement_vs_persistence_pct": 4.284037913374124
+  },
+  "figures": [
+    "figures/fig1_steel_parity.png",
+    "figures/fig2_steel_timeseries.png",
+    "figures/fig3_forecast_mae.png",
+    "figures/fig4_policy_savings.png",
+    "figures/graphical_abstract.png"
+  ],
+  "limits": [
+    "UCI Steel is a public industrial facility series, not Khorasan Petrochemical SCADA.",
+    "Offline simulated curtailment \u2260 certified plant setpoints or closed-loop control.",
+    "Existing physics-informed ammonia/urea simulator remains uncalibrated to plant SEC (scale mismatch).",
+    "External appliances check is method-transfer, not identical-feature domain adaptation.",
+    "Tabular Q-learning is a small offline study; not multi-agent plant RL deployment."
+  ],
+  "reproduce": "python scripts/run_maturity5.py"
+}
