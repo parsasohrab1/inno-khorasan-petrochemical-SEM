@@ -681,3 +681,41 @@ The dashboard (`GET /`) has five tabs: live data, **raw materials / stocktaking 
 
 A smoke test of this implementation showed that the simplified `energy_consumption` formula in `simulator.py` (inherited from the original SRS script, without logic changes) produces SEC values about 70 times larger than the targets in section 1-2 (62.61 GJ/ton for ammonia, 4.52 GJ/ton for urea). The practical result: `POST /alerts` and `POST /recommend` almost always return a "high severity" alert regardless of the input conditions — this behavior is correct relative to the current code, but useless for real decision-making. This discrepancy already existed in the original document/script (see the note in section 3-1); before operational use of `forecasting.detect_inefficiency`, the reformer energy formula must be calibrated with real plant data or the SEC targets redefined.
 
+---
+
+## 5. Maturity level 5 evidence (public industrial energy validation)
+
+This repository now includes a **maturity level 5** validation path: a reproducible prototype evaluated on **real public data** (not the synthetic Khorasan simulator above). The physics-informed RL simulator remains a product sandbox; **SEC / plant-deployment claims from section 1–3 are not carried into this evidence**.
+
+### 5-1. Datasets
+
+| Role | Dataset | Licence | ZIP SHA-256 | Access |
+|---|---|---|---|---|
+| Primary | [UCI Steel Industry Energy Consumption](https://archive.ics.uci.edu/dataset/851/steel+industry+energy+consumption) (DOI [10.24432/C5NZ4F](https://doi.org/10.24432/C5NZ4F)) | CC BY 4.0 | `d82d28b33780ff1582507fcf08ae764ff648af459d58234370c551e62aadeaef` | Downloaded in-VM; see `data/DATA.md` |
+| External | [UCI Appliances Energy Prediction](https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction) (DOI [10.24432/C5VT59](https://doi.org/10.24432/C5VT59)) | CC BY 4.0 | `2fccf354445d886e7917620b0195db1f3e3e34d5a067a93b844694a4c561255a` | Method-transfer check |
+
+Raw CSVs are gitignored; `scripts/run_maturity5.py` downloads, checksum-verifies, and writes `reports/maturity5/data_manifest.json`.
+
+### 5-2. How to reproduce (one command)
+
+```bash
+pip install -r requirements-maturity5.txt
+pip install -e .
+python scripts/run_maturity5.py
+# optional: python -m pytest tests/test_maturity5.py -q
+```
+
+Outputs: `reports/maturity5/results.json`, `reports/maturity5/figures/*.png`, `reports/results.json` mirror.
+
+### 5-3. Headline results (from a real run; see `results.json`)
+
+- **Held-out Usage_kWh forecast (temporal test, n=5243):** HistGradientBoosting **MAE ≈ 0.829** (95% bootstrap CI ≈ 0.790–0.861) vs persistence MAE ≈ 5.06, seasonal-naive ≈ 14.46, Ridge ≈ 4.43.
+- **Offline Light_Load-only curtailment policies** (not closed-loop control): tabular Q-learning ≈ **1.97%** energy and **1.19%** CO₂ reduction vs always-on baseline on the steel test split; rule-based ≈ 0.90% / 1.02%.
+- **External method-transfer (Appliances):** HGB MAE ≈ 0.0256 kWh-proxy vs persistence ≈ 0.0274 (same method family; steel weights not reused).
+
+### 5-4. Claim boundaries / mutex
+
+- **In scope:** software study of industrial energy–carbon forecasting + offline decision support on public series.
+- **Out of scope:** Khorasan plant deployment, SCADA closed-loop control, calibrated ammonia/urea SEC against section 1-2 targets.
+- **Mutex:** different public dataset and claim from iEMS / ccus / applied-energy-petro packs; not UCI hydraulic pump efficiency (pumpsave).
+

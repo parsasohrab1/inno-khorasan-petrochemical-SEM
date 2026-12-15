@@ -1,0 +1,41 @@
+{
+  "generated_utc": "2026-12-15T06:52:11Z",
+  "datasets": [
+    {
+      "name": "Steel Industry Energy Consumption Dataset",
+      "uci_id": 851,
+      "url": "https://archive.ics.uci.edu/static/public/851/steel+industry+energy+consumption.zip",
+      "page": "https://archive.ics.uci.edu/dataset/851/steel+industry+energy+consumption",
+      "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "zip_name": "steel_industry.zip",
+      "csv_name": "Steel_industry_data.csv",
+      "sha256_zip": "d82d28b33780ff1582507fcf08ae764ff648af459d58234370c551e62aadeaef",
+      "role": "primary",
+      "citation": "Sathishkumar V E, Changsun Shin, Yongyun Cho. Steel Industry Energy Consumption Dataset. UCI Machine Learning Repository, 2021. https://doi.org/10.24432/C5NZ4F",
+      "doi": "10.24432/C5NZ4F",
+      "local_zip": "/workspace/data/raw/steel_industry.zip",
+      "local_csv": "/workspace/data/raw/Steel_industry_data.csv",
+      "sha256_verified": "d82d28b33780ff1582507fcf08ae764ff648af459d58234370c551e62aadeaef",
+      "downloaded_this_run": false,
+      "accessed_utc": "2026-12-15T06:52:11Z"
+    },
+    {
+      "name": "Appliances Energy Prediction",
+      "uci_id": 374,
+      "url": "https://archive.ics.uci.edu/static/public/374/appliances+energy+prediction.zip",
+      "page": "https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction",
+      "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "zip_name": "appliances_energy.zip",
+      "csv_name": "energydata_complete.csv",
+      "sha256_zip": "2fccf354445d886e7917620b0195db1f3e3e34d5a067a93b844694a4c561255a",
+      "role": "external",
+      "citation": "Candanedo, Luis. Appliances Energy Prediction. UCI Machine Learning Repository, 2017. https://doi.org/10.24432/C5VT59",
+      "doi": "10.24432/C5VT59",
+      "local_zip": "/workspace/data/raw/appliances_energy.zip",
+      "local_csv": "/workspace/data/raw/energydata_complete.csv",
+      "sha256_verified": "2fccf354445d886e7917620b0195db1f3e3e34d5a067a93b844694a4c561255a",
+      "downloaded_this_run": false,
+      "accessed_utc": "2026-12-15T06:52:11Z"
+    }
+  ]
+}
