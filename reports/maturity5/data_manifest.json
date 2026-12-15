@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-15T06:52:11Z",
+  "generated_utc": "2026-12-15T06:53:37Z",
   "datasets": [
     {
       "name": "Steel Industry Energy Consumption Dataset",
@@ -11,13 +11,13 @@
       "csv_name": "Steel_industry_data.csv",
       "sha256_zip": "d82d28b33780ff1582507fcf08ae764ff648af459d58234370c551e62aadeaef",
       "role": "primary",
-      "citation": "Sathishkumar V E, Changsun Shin, Yongyun Cho. Steel Industry Energy Consumption Dataset. UCI Machine Learning Repository, 2021. https://doi.org/10.24432/C5NZ4F",
-      "doi": "10.24432/C5NZ4F",
+      "citation": "Sathishkumar V E, Changsun Shin, Yongyun Cho. Steel Industry Energy Consumption Dataset. UCI Machine Learning Repository, 2021. https://doi.org/10.24432/C52G8C",
+      "doi": "10.24432/C52G8C",
       "local_zip": "/workspace/data/raw/steel_industry.zip",
       "local_csv": "/workspace/data/raw/Steel_industry_data.csv",
       "sha256_verified": "d82d28b33780ff1582507fcf08ae764ff648af459d58234370c551e62aadeaef",
       "downloaded_this_run": false,
-      "accessed_utc": "2026-12-15T06:52:11Z"
+      "accessed_utc": "2026-12-15T06:53:37Z"
     },
     {
       "name": "Appliances Energy Prediction",
@@ -35,7 +35,7 @@
       "local_csv": "/workspace/data/raw/energydata_complete.csv",
       "sha256_verified": "2fccf354445d886e7917620b0195db1f3e3e34d5a067a93b844694a4c561255a",
       "downloaded_this_run": false,
-      "accessed_utc": "2026-12-15T06:52:11Z"
+      "accessed_utc": "2026-12-15T06:53:37Z"
     }
   ]
 }

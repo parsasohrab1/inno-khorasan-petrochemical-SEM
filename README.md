@@ -691,7 +691,7 @@ This repository now includes a **maturity level 5** validation path: a reproduci
 
 | Role | Dataset | Licence | ZIP SHA-256 | Access |
 |---|---|---|---|---|
-| Primary | [UCI Steel Industry Energy Consumption](https://archive.ics.uci.edu/dataset/851/steel+industry+energy+consumption) (DOI [10.24432/C5NZ4F](https://doi.org/10.24432/C5NZ4F)) | CC BY 4.0 | `d82d28b33780ff1582507fcf08ae764ff648af459d58234370c551e62aadeaef` | Downloaded in-VM; see `data/DATA.md` |
+| Primary | [UCI Steel Industry Energy Consumption](https://archive.ics.uci.edu/dataset/851/steel+industry+energy+consumption) (DOI [10.24432/C52G8C](https://doi.org/10.24432/C52G8C)) | CC BY 4.0 | `d82d28b33780ff1582507fcf08ae764ff648af459d58234370c551e62aadeaef` | Downloaded in-VM; see `data/DATA.md` |
 | External | [UCI Appliances Energy Prediction](https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction) (DOI [10.24432/C5VT59](https://doi.org/10.24432/C5VT59)) | CC BY 4.0 | `2fccf354445d886e7917620b0195db1f3e3e34d5a067a93b844694a4c561255a` | Method-transfer check |
 
 Raw CSVs are gitignored; `scripts/run_maturity5.py` downloads, checksum-verifies, and writes `reports/maturity5/data_manifest.json`.

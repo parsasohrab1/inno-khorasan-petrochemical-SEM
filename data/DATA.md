@@ -12,7 +12,7 @@ python scripts/run_maturity5.py
 |---|---|
 | URL | https://archive.ics.uci.edu/static/public/851/steel+industry+energy+consumption.zip |
 | Page | https://archive.ics.uci.edu/dataset/851/steel+industry+energy+consumption |
-| DOI | 10.24432/C5NZ4F |
+| DOI | 10.24432/C52G8C |
 | Licence | CC BY 4.0 |
 | ZIP SHA-256 | `d82d28b33780ff1582507fcf08ae764ff648af459d58234370c551e62aadeaef` |
 | CSV | `Steel_industry_data.csv` (35,040 rows, 15-min industrial energy + CO₂) |

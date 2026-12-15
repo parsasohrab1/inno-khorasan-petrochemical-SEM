@@ -3,14 +3,14 @@
   "maturity_level": 5,
   "claim": "Integrated software prototype for industrial energy\u2013carbon forecasting and offline curtailment decision support, validated on real UCI Steel Industry Energy Consumption with temporal held-out evaluation, bootstrap uncertainty, baselines, and external method-transfer check on UCI Appliances Energy Prediction. Not petrochemical plant deployment, not closed-loop SCADA control, and not a calibrated Khorasan ammonia/urea SEC study.",
   "mutex_note": "Distinct from iEMS/ccus/applied-energy-petro (different dataset and claim) and from pumpsave (UCI hydraulic efficiency, not steel industry energy).",
-  "generated_utc": "2026-12-15T06:52:14Z",
+  "generated_utc": "2026-12-15T06:53:40Z",
   "primary_dataset": {
     "name": "Steel Industry Energy Consumption Dataset",
-    "doi": "10.24432/C5NZ4F",
+    "doi": "10.24432/C52G8C",
     "url": "https://archive.ics.uci.edu/static/public/851/steel+industry+energy+consumption.zip",
     "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
     "sha256_zip": "d82d28b33780ff1582507fcf08ae764ff648af459d58234370c551e62aadeaef",
-    "accessed_utc": "2026-12-15T06:52:11Z",
+    "accessed_utc": "2026-12-15T06:53:37Z",
     "n_rows_after_lags": 34944,
     "train_n": 29701,
     "test_n": 5243

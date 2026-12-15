@@ -23,9 +23,9 @@ DATASETS = {
         "citation": (
             "Sathishkumar V E, Changsun Shin, Yongyun Cho. "
             "Steel Industry Energy Consumption Dataset. UCI Machine Learning Repository, 2021. "
-            "https://doi.org/10.24432/C5NZ4F"
+            "https://doi.org/10.24432/C52G8C"
         ),
-        "doi": "10.24432/C5NZ4F",
+        "doi": "10.24432/C52G8C",
     },
     "uci_appliances_energy": {
         "name": "Appliances Energy Prediction",
